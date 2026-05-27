@@ -1,0 +1,117 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "django-wysiwyg-redactor"
+dynamic = ["version"]
+description = "Reusable Django app using the WYSIWYG editor Redactor"
+readme = "README.md"
+license = "BSD-3-Clause"
+license-files = ["LICENSE"]
+authors = [
+    {name = "FrankHood Business Solutions srl", email = "info@frankhood.it"},
+]
+keywords = ["django", "wysiwyg", "redactor"]
+requires-python = ">=3.11"
+dependencies = [
+    "django>=5,<6",
+    "html5lib>=1.1",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Web Environment",
+    "Framework :: Django",
+    "Framework :: Django :: 5.2",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+]
+
+[project.urls]
+Homepage = "https://github.com/frankhood/django-wysiwyg-redactor"
+
+[project.optional-dependencies]
+test = [
+    "coverage>=7",
+    "flake8>=7",
+    "tox>=4",
+    "html5lib>=1.1",
+]
+
+[tool.setuptools.dynamic]
+version = {attr = "redactor.__version__"}
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["redactor*"]
+
+
+[tool.black]
+target-version = ["py311"]
+line-length = 120
+include = '\.pyi?$'
+exclude = '''
+/(
+    | __pycache__
+    | .git
+    | .mypy_cache
+    | .pytest_cache
+    | .tox
+    | .venv
+    | .vscode
+    | node_modules
+    | migrations
+)/
+'''
+
+
+[tool.isort]
+atomic = true
+line_length = 120
+profile = "black"
+combine_as_imports = true
+default_section = "THIRDPARTY"
+known_third_party = "django"
+skip = [
+    '.bzr',
+    '.direnv',
+    '.eggs',
+    '.git',
+    '.hg',
+    '.mypy_cache',
+    '.nox',
+    '.pants.d',
+    '.svn',
+    '.tox',
+    '.venv',
+    '__pypackages__',
+    '_build',
+    'buck-out',
+    'build',
+    'dist',
+    'node_modules',
+    'venv',
+    'migrations',
+]
+
+
+[tool.mypy]
+ignore_missing_imports = true
+
+exclude = [
+    '^.*?/migrations/.*$',
+    "^.*?/?__pycache__/.*$",
+    "^.git/.*$",
+    "^.mypy_cache/.*$",
+    "^.pytest_cache/.*$",
+    "^.tox/.*$",
+    "^.venv/.*$",
+    "^.vscode/.*$",
+    "^node_modules/.*$",
+    '^.*?/tests/.*$',
+]

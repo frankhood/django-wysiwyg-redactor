@@ -19,7 +19,7 @@ SECRET_KEY = "fake_key"
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []  # type:ignore
+ALLOWED_HOSTS = ["*"]
 
 # Application definition
 
@@ -31,8 +31,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "redactor",
-    # if your app has other dependencies that need to be added to the site
-    # they should be added here
+    "demo",
 ]
 
 MIDDLEWARE = [
@@ -65,8 +64,6 @@ TEMPLATES = [
         },
     },
 ]
-
-WSGI_APPLICATION = "tests.wsgi.application"
 
 # Database
 # https://docs.djangoproject.com/en/1.9/ref/settings/#databases
@@ -146,3 +143,8 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/1.9/howto/static-files/
 
 STATIC_URL = "/static/"
+MEDIA_URL = "/media/"
+MEDIA_ROOT = os.path.join(BASE_DIR, "media")
+
+REDACTOR_OPTIONS = {"lang": "en"}
+REDACTOR_UPLOAD = "uploads/"

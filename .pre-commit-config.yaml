@@ -1,46 +1,65 @@
 default_language_version:
-    python: python3
+  python: python3
 fail_fast: true
+
+exclude: |
+  (?x)^(
+      .*?/migrations/.* |
+      .*?/?__pycache__/.* |
+      .git/.* |
+      .mypy_cache/.* |
+      .pytest_cache/.* |
+      .tox/.* |
+      .venv/.* |
+      .vscode/.* |
+      node_modules/.* |
+      .*?/*.yml |
+      .*?/*.yaml |
+      .*?/*.cfg |
+      .*?/*.toml
+  )$
+
 repos:
   - repo: https://github.com/asottile/pyupgrade
-    rev: v3.7.0
+    rev: v3.21.2
     hooks:
     - id: pyupgrade
-      stages: [commit]
+      stages: [pre-commit]
       name: "✅ Python Upgrade"
       args:
-        - "--py36-plus"
-        - "--py37-plus"
-        - "--py38-plus"
-        - "--py39-plus"
-        - "--py310-plus"
-        - "--py311-plus"
+        - "--py314-plus"
   - repo: https://github.com/adamchainz/django-upgrade
-    rev: 1.14.0  # replace with latest tag on GitHub
+    rev: 1.30.0
     hooks:
-    -   id: django-upgrade
-        stages: [commit]
-        name: "✅ Django Upgrade"
-        args: [--target-version, "4.2"]
+    - id: django-upgrade
+      stages: [pre-commit]
+      name: "✅ Django Upgrade"
+      args: [--target-version, "5.2"]
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0
+    hooks:
+    - id: check-merge-conflict
+      name: "✅ Checking Merge Conflict"
   - repo: https://github.com/psf/black
-    rev: 22.3.0
+    rev: 24.8.0
     hooks:
     - id: black
-      stages: [commit]
+      stages: [pre-commit]
       name: "✅ Black Reformatting"
       exclude: ^.*\b(migrations)\b.*$
+      args: ["--line-length", "120"]
   - repo: https://github.com/PyCQA/autoflake
-    rev: v1.4
+    rev: v2.3.1
     hooks:
     - id: autoflake
-      stages: [commit]
+      stages: [pre-commit]
       name: "✅ Autoflake Reformatting"
       language: python
       'types': [python]
       require_serial: true
       exclude: |
         (?x)(
-          .*?/migrations/.* 
+          .*?/migrations/.*
         )
       entry: autoflake
       args:
@@ -49,34 +68,33 @@ repos:
         - "--in-place"
         - "--remove-unused-variables"
   - repo: https://github.com/PyCQA/flake8
-    rev: 3.8.0
+    rev: 7.1.1
     hooks:
     - id: flake8
-      stages: [commit]
+      stages: [pre-commit]
       name: "✅ Flake8 Validation"
   - repo: https://github.com/PyCQA/isort
-    rev: 5.12.0
+    rev: 5.13.2
     hooks:
     - id: isort
-      stages: [commit]
+      stages: [pre-commit]
       name: "✅ Isort Validation"
   - repo: local
     hooks:
     - id: mypy
-      stages: [commit]
+      stages: [pre-commit]
       name: "✅ Mypy Validation"
       entry: mypy
       language: python
       types: [python]
-      args: ["--install-types", "--non-interactive", "--python-version=3.11"]
+      args: [
+          "--install-types",
+          "--non-interactive",
+          "--no-namespace-packages",
+        ]
       additional_dependencies: [
-        "mypy~=0.931"
+        "mypy~=1.11.2"
       ]
-  - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v4.0.1  # Use the ref you want to point at
-    hooks:
-    - id: check-merge-conflict
-      name: "✅ Checking Merge Conflict"
   - repo: local
     hooks:
     - id: django-test

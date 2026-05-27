@@ -13,14 +13,6 @@ from django.views.generic import FormView
 from redactor.forms import ImageForm
 from redactor.utils import import_class, is_module_image_installed
 
-# deal with python3 basestring
-try:
-    unicode = unicode  # type:ignore
-except NameError:
-    basestring = (str, bytes)
-else:
-    basestring = basestring
-
 
 class OldRedactorUploadView(FormView):
     form_class = ImageForm
@@ -30,10 +22,7 @@ class OldRedactorUploadView(FormView):
         settings, "REDACTOR_UPLOAD_HANDLER", "redactor.handlers.SimpleUploader"
     )
     auth_decorator = getattr(settings, "REDACTOR_AUTH_DECORATOR", staff_member_required)
-    if isinstance(auth_decorator, basestring):
-        # Given decorator is string, probably because user can't import eg.
-        # django.contrib.auth.decorators.login_required in settings level.
-        # We are expected to import it on our own.
+    if isinstance(auth_decorator, str):
         auth_decorator = import_class(auth_decorator)
 
     @method_decorator(csrf_exempt)
@@ -52,9 +41,8 @@ class OldRedactorUploadView(FormView):
         return super().dispatch(request, *args, **kwargs)
 
     def form_invalid(self, form):
-        # TODO: Needs better error messages
         try:
-            message = form.errors.values()[-1][-1]
+            message = list(form.errors.values())[-1][-1]
         except Exception:
             message = _("Invalid file.")
         data = {"error": True, "message": message}

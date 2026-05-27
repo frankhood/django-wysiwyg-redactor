@@ -40,6 +40,7 @@ class RedactorEditor(widgets.Textarea):
         Because at some point Django calls RedactorEditor.__init__ before
         loading the urls, and it will break.
         """
+        attrs = attrs or {}
         attrs["data-redactor-options"] = json_dumps(self.options)
         html = super().render(name, value, attrs, **kwargs)
         return mark_safe(html)

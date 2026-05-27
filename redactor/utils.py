@@ -1,20 +1,10 @@
+import json
+from functools import wraps
 from importlib import import_module
 
 from django.core.exceptions import ImproperlyConfigured
-
-try:
-    from django.utils.encoding import force_str
-except ImportError:
-    try:
-        pass
-    except ImportError:
-        pass
-import json
-import os
-from functools import wraps
-
-from django.core.files.storage import get_storage_class
-from django.utils.functional import LazyObject, Promise
+from django.utils.encoding import force_str
+from django.utils.functional import Promise
 
 
 def import_class(path):
@@ -39,10 +29,10 @@ def import_class(path):
 
 def is_module_image_installed():
     try:
-        pass
+        from PIL import Image  # noqa: F401
     except ImportError:
         try:
-            pass
+            import Image  # noqa: F401
         except ImportError:
             return False
     return True
@@ -69,31 +59,3 @@ def random_comment_exempt(view_func):
         return response
 
     return wraps(view_func)(wrapped_view)
-
-
-"""
-The following class is taken from https://github.com/jezdez/django/compare/feature/staticfiles-templatetag
-and should be removed and replaced by the django-core version in 1.4
-"""
-default_storage = "django.contrib.staticfiles.storage.StaticFilesStorage"
-
-
-class ConfiguredStorage(LazyObject):
-    def _setup(self):
-        from django.conf import settings
-
-        self._wrapped = get_storage_class(
-            getattr(settings, "STATICFILES_STORAGE", default_storage)
-        )()
-
-
-configured_storage = ConfiguredStorage()
-
-
-def static_url(path):
-    """
-    Helper that prefixes a URL with STATIC_URL and cms
-    """
-    if not path:
-        return ""
-    return configured_storage.url(os.path.join("", path))

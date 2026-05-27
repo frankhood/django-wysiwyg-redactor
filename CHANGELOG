@@ -1,3 +1,19 @@
+v3.0.0
+------
+* Python 3.11–3.14 support
+* Django 5.2 support
+* Migrated packaging to pyproject.toml (PEP 621)
+* Fixed hard break on Django 5.2: removed removed `get_storage_class` / `STATICFILES_STORAGE` usage
+* Rewrote sanitizer.py for html5lib >= 1.1 (modern Filter API)
+* Fixed `is_module_image_installed` stub (was always returning True)
+* Fixed `form.errors.values()` subscript bug in OldRedactorUploadView
+* Removed Python 2 `basestring` shim from views.py
+* Removed dead South introspection rules from fields.py
+* Hardened RedactorEditor.render against attrs=None
+* Updated pre-commit hooks to latest versions (pyupgrade py314-plus, django-upgrade 5.2)
+* Updated tox matrix to py311-py314 / django52
+* Added smoke tests
+
 v1.1
 ----
 * django2 compatibility

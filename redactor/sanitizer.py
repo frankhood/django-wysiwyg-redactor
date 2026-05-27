@@ -1,4 +1,4 @@
-from html5lib import sanitizer
+from html5lib.filters.sanitizer import Filter as SanitizerFilter
 
 
 class AllowTokenParser:
@@ -6,24 +6,21 @@ class AllowTokenParser:
         raise NotImplementedError
 
 
-class TextSanitizer(sanitizer.HTMLSanitizer):
+class TextSanitizer(SanitizerFilter):
+    allow_token_parsers = []  # type: ignore[var-annotated]
 
-    allow_token_parsers = []  # type:ignore
-
-    def allowed_token(self, token, token_type):
-        data_found = False
-        allowed_attributes = sanitizer.HTMLSanitizer.allowed_attributes
-        allowed_attributes_len = len(allowed_attributes)
-        for data in token["data"]:
-            for allow_token_parser in self.allow_token_parsers:
-                if (
-                    allow_token_parser().parse(data[0], data[1])
-                    and data[0] not in allowed_attributes
-                ):
-                    sanitizer.HTMLSanitizer.allowed_attributes.append(data[0])
-                    data_found = True
-        allowed_token_res = super().allowed_token(token, token_type)
-        if data_found:
-            old_allowed_attributes = allowed_attributes[0:allowed_attributes_len]
-            sanitizer.HTMLSanitizer.allowed_attributes = old_allowed_attributes
-        return allowed_token_res
+    def sanitize_token(self, token):
+        if token.get("type") in ("StartTag", "EmptyTag") and token.get("data"):
+            extra = set()
+            for (namespace, name), value in token["data"].items():
+                for parser in self.allow_token_parsers:
+                    if parser().parse(name, value):
+                        extra.add((namespace, name))
+            if extra:
+                original = self.allowed_attributes
+                self.allowed_attributes = frozenset(original | extra)
+                try:
+                    return super().sanitize_token(token)
+                finally:
+                    self.allowed_attributes = original
+        return super().sanitize_token(token)
