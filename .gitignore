@@ -11,11 +11,3 @@ dist/*
 
 # Media uploads
 media/
-
-# Libreria Redactor JS (commerciale — acquistare licenza su imperavi.com)
-redactor/static/redactor/redactor.js
-redactor/static/redactor/redactor.min.js
-redactor/static/redactor/redactor.css
-redactor/static/redactor/redactor.min.css
-redactor/static/redactor/langs/
-redactor/static/redactor/plugins/
